@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Accounting Quiz — 30 Questions</title>
+<style>
+  :root {
+    --bg:#0f1724;
+    --card:#0b1220;
+    --accent:#0ea5a4;
+    --text:#e6eef6;
+    --muted:#9fb1c6;
+    --btn:#0ea5a4;
+    --btn-text:#012020;
+  }
+  *{box-sizing:border-box}
+  body{
+    font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+    background:linear-gradient(180deg,#071021 0%, #071827 100%);
+    color:var(--text);
+    margin:0;
+    padding:24px;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    min-height:100vh;
+  }
+  .container{
+    width:960px;
+    max-width:100%;
+  }
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:18px;
+  }
+  h1{font-size:20px;margin:0 0 4px 0}
+  .meta{color:var(--muted);font-size:13px}
+  .timer{
+    background:rgba(255,255,255,0.03);
+    padding:8px 12px;border-radius:8px;
+    font-weight:600;color:var(--text); min-width:110px;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 18px rgba(2,6,23,0.6);
+  }
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.02));
+    border-radius:12px;padding:22px;box-shadow:0 10px 30px rgba(3,8,20,0.7);
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .question-count{color:var(--muted);font-size:13px;margin-bottom:8px}
+  .question-text{font-size:18px;margin:8px 0 18px 0}
+  .options{display:flex;flex-direction:column;gap:8px}
+  .option{
+    background:rgba(255,255,255,0.02);
+    border-radius:8px;padding:12px;cursor:pointer;border:1px solid rgba(255,255,255,0.02);
+    display:flex;align-items:center;gap:12px;user-select:none;
+  }
+  .option input{accent-color:var(--btn)}
+  .option:hover{border-color:rgba(255,255,255,0.06)}
+  .controls{display:flex;justify-content:flex-end;margin-top:18px}
+  .btn{
+    background:var(--btn);color:var(--btn-text);border:none;padding:10px 18px;border-radius:10px;font-weight:700;
+    box-shadow:0 6px 18px rgba(14,165,164,0.14);cursor:pointer;
+  }
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .small{font-size:13px;color:var(--muted)}
+  .center{display:flex;align-items:center;justify-content:center}
+  .results{padding:14px;border-radius:10px;background:rgba(255,255,255,0.02);margin-top:14px}
+  footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+  @media (max-width:640px){
+    .container{padding:12px}
+    .question-text{font-size:16px}
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Accounting — Quiz (30 Questions)</h1>
+        <div class="meta">Balance Sheet · Cash Flow · P&L · Accounting Equation</div>
+      </div>
+      <div class="timer" id="timer">30:00</div>
+    </header>
+
+    <main class="card" id="card">
+      <div class="question-count" id="qcount">Question 1 of 30</div>
+      <div class="question-text" id="question">Loading...</div>
+
+      <form id="optionsForm" autocomplete="off" onsubmit="return false;">
+        <div class="options" id="options"></div>
+      </form>
+
+      <div class="controls">
+        <button class="btn" id="nextBtn" disabled>Next →</button>
+      </div>
+
+      <div id="after" style="display:none">
+        <div class="results" id="resultsBox"></div>
+        <div style="height:8px"></div>
+        <div class="center">
+          <button class="btn" id="downloadCsv">Download Responses (CSV)</button>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="small">Note: Answers are not displayed during the quiz. Use the Download button after submit to save responses.</div>
+    </footer>
+  </div>
+
+<script>
+const quiz = [
+  {q:"Which of the following is an asset?", opts:["Accounts Payable","Cash","Loan Taken","Salaries Payable"]},
+  {q:"Share capital is shown under which head?", opts:["Current Assets","Non-current Liabilities","Equity","Current Liabilities"]},
+  {q:"Which of the following is a current liability?", opts:["Debtors","Creditors","Machinery","Reserves"]},
+  {q:"If Assets = ₹5,00,000 and Liabilities = ₹2,00,000, then Equity = ?", opts:["₹3,00,000","₹5,00,000","₹2,00,000","₹7,00,000"]},
+  {q:"Depreciation reduces which of the following?", opts:["Asset Value","Liability","Equity Capital","Cash Balance Only"]},
+  {q:"Prepaid expenses appear under:", opts:["Assets","Liabilities","Equity","Income"]},
+  {q:"Which of the following is not an intangible asset?", opts:["Goodwill","Patent","Trademark","Inventory"]},
+  {q:"Balance sheet shows:", opts:["Profitability over a period","Financial position at a point of time","Cash inflows only","Only owner’s equity"]},
+  {q:"If Total Assets = Total Liabilities, then Equity is:", opts:["Zero","Negative","Positive","Cannot be determined"]},
+  {q:"Outstanding salaries appear as:", opts:["Current Asset","Current Liability","Long-term Asset","Equity"]},
+
+  {q:"Cash inflow from operating activities arises from:", opts:["Sale of goods","Issue of shares","Taking loans","Sale of fixed assets"]},
+  {q:"Payment of dividends is shown in cash flow as:", opts:["Operating activity","Financing activity","Investing activity","None"]},
+  {q:"Purchase of machinery is:", opts:["Operating activity","Investing activity","Financing activity","None"]},
+  {q:"Which method of preparing cash flow starts from Net Profit?", opts:["Direct method","Indirect method","Adjusted method","None"]},
+  {q:"Issue of debentures for cash is:", opts:["Operating","Investing","Financing","None"]},
+  {q:"Depreciation is added back to profit in cash flow statement because:", opts:["It decreases cash","It is non-cash expense","It is income","It is liability"]},
+  {q:"Cash received from sale of old building is:", opts:["Operating","Financing","Investing","None"]},
+  {q:"Which is not a cash equivalent?", opts:["Treasury bills","Fixed deposit maturing in 2 years","Commercial paper","Money market funds"]},
+  {q:"Cash flow statement is prepared as per:", opts:["AS 2","AS 3","AS 10","AS 20"]},
+  {q:"Payment of rent is:", opts:["Operating","Investing","Financing","None"]},
+
+  {q:"Gross Profit = ?", opts:["Sales – Expenses","Sales – Cost of Goods Sold","Sales – Operating Cost","Sales – Net Profit"]},
+  {q:"Which item is not shown in P&L account?", opts:["Wages","Rent","Closing Stock","Machinery"]},
+  {q:"Net Profit is transferred to:", opts:["Assets","Liabilities","Capital/Reserves","Cash Account"]},
+  {q:"Salary paid to office staff is shown as:", opts:["Operating Expense","Finance Expense","Capital Expense","Investing Activity"]},
+  {q:"If Gross Profit = ₹1,00,000 and Operating Expenses = ₹60,000, then Net Profit = ?", opts:["₹1,60,000","₹60,000","₹40,000","₹1,00,000"]},
+
+  {q:"Basic accounting equation is:", opts:["Assets = Liabilities + Expenses","Assets = Liabilities + Equity","Assets = Liabilities – Equity","Assets = Equity – Liabilities"]},
+  {q:"If Assets = ₹50,000 and Equity = ₹30,000, Liabilities = ?", opts:["₹20,000","₹80,000","₹30,000","₹50,000"]},
+  {q:"If owner withdraws cash, it reduces:", opts:["Assets only","Liabilities only","Assets and Equity","Liabilities and Equity"]},
+  {q:"A company buys machinery for cash. Effect is:", opts:["Increase in Assets","Decrease in Liabilities","One Asset increases, another decreases","Equity decreases"]},
+  {q:"If liabilities increase by ₹15,000 and assets increase by ₹15,000, then equity:", opts:["Increases","Decreases","Remains unchanged","Cannot be determined"]}
+];
+
+let current = 0;
+const responses = Array(quiz.length).fill(null);
+
+const qcountEl = document.getElementById('qcount');
+const questionEl = document.getElementById('question');
+const optionsEl = document.getElementById('options');
+const nextBtn = document.getElementById('nextBtn');
+const afterBox = document.getElementById('after');
+const resultsBox = document.getElementById('resultsBox');
+const downloadCsvBtn = document.getElementById('downloadCsv');
+const timerEl = document.getElementById('timer');
+
+function renderQuestion(idx){
+  const item = quiz[idx];
+  qcountEl.textContent = `Question ${idx+1} of ${quiz.length}`;
+  questionEl.textContent = item.q;
+  optionsEl.innerHTML = '';
+  nextBtn.disabled = true;
+  item.opts.forEach((opt, i) => {
+    const id = `opt-${idx}-${i}`;
+    const wrapper = document.createElement('label');
+    wrapper.className = 'option';
+    wrapper.htmlFor = id;
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'answer';
+    input.id = id;
+    input.value = opt;
+    input.addEventListener('change', () => {
+      responses[idx] = opt;
+      nextBtn.disabled = false;
+    });
+    const span = document.createElement('div');
+    span.textContent = String.fromCharCode(97 + i) + ') ' + opt;
+    wrapper.appendChild(input);
+    wrapper.appendChild(span);
+    optionsEl.appendChild(wrapper);
+  });
+  if(responses[idx]){
+    const radios = optionsEl.querySelectorAll('input[type=radio]');
+    radios.forEach(r => {
+      if(r.value === responses[idx]){ r.checked = true; nextBtn.disabled = false; }
+    });
+  }
+  if(idx === quiz.length - 1){
+    nextBtn.textContent = 'Submit';
+  } else {
+    nextBtn.textContent = 'Next →';
+  }
+}
+
+nextBtn.addEventListener('click', () => {
+  const picked = responses[current];
+  if(!picked){
+    alert('Please select an option to proceed.');
+    return;
+  }
+  if(current === quiz.length - 1){
+    finishQuiz();
+    return;
+  }
+  current++;
+  renderQuestion(current);
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+function finishQuiz(){
+  document.getElementById('optionsForm').style.display = 'none';
+  nextBtn.style.display = 'none';
+  qcountEl.style.display = 'none';
+  questionEl.textContent = 'Quiz submitted — Responses saved locally (you may download CSV).';
+  afterBox.style.display = 'block';
+  const lines = [];
+  lines.push('<strong>Responses</strong>');
+  lines.push('<ol>');
+  quiz.forEach((qq, i) => {
+    const resp = responses[i] ? responses[i] : '<em>No answer</em>';
+    lines.push(`<li><strong>${qq.q}</strong><div class="small">Answer: ${resp}</div></li>`);
+  });
+  lines.push('</ol>');
+  resultsBox.innerHTML = lines.join('');
+  stopTimer();
+}
+
+downloadCsvBtn.addEventListener('click', () => {
+  const header = ['Question','Selected Option'];
+  const rows = [header].concat(quiz.map((qq,i)=>[qq.q, responses[i] ? responses[i] : '']));
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g,'""') + '"').join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'accounting_quiz_responses.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+let timerInterval = null;
+let totalSeconds = 30 * 60;
+function startTimer(){
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    totalSeconds--;
+    if(totalSeconds <= 0){
+      updateTimerDisplay();
+      clearInterval(timerInterval);
+      alert('Time is up! The quiz will be submitted automatically.');
+      finishQuiz();
+    } else {
+      updateTimerDisplay();
+    }
+  }, 1000);
+}
+function stopTimer(){
+  if(timerInterval) clearInterval(timerInterval);
+}
+function updateTimerDisplay(){
+  const mm = Math.floor(totalSeconds / 60).toString().padStart(2,'0');
+  const ss = (totalSeconds % 60).toString().padStart(2,'0');
+  timerEl.textContent = `${mm}:${ss}`;
+  if(totalSeconds <= 60){
+    timerEl.style.background = 'linear-gradient(90deg,#ffb4a2,#ff7b7b)';
+  }
+}
+
+window.addEventListener('keydown', (e) => {
+  if(e.key === 'Backspace'){
+    const el = document.activeElement;
+    if(!el || (el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA')){
+      e.preventDefault();
+    }
+  }
+});
+
+renderQuestion(0);
+startTimer();
+document.addEventListener('contextmenu', e => { e.preventDefault(); });
+</script>
+</body>
+</html>
